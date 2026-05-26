@@ -1,0 +1,2 @@
+# Local secrets — never commit. Holds NGROK_AUTHTOKEN for docker compose.
+.env

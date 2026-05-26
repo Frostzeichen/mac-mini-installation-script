@@ -1,0 +1,22 @@
+services:
+  installer_test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mac_mini_installer_test
+    environment:
+      # Test tier (override from the shell, e.g. `TEST_MODE=2 docker compose up`):
+      #   1 = light (skip install/pull, default), 2 = deep (real install + pull + smoke test)
+      TEST_MODE: "${TEST_MODE:-1}"
+      NTFY_TOPIC: "tims-mac-mini-ntfy"
+      # Inherited from the host env / the gitignored .env file. If empty, the
+      # ngrok tunnel step is skipped; if set, a real tunnel is created.
+      NGROK_AUTHTOKEN: "${NGROK_AUTHTOKEN:-}"
+    volumes:
+      # Cache pulled models so a deep test (TEST_MODE=2) doesn't re-download
+      # the 9.6 GB gemma4:e4b on every run.
+      - ollama_models:/root/.ollama
+    restart: "no"
+
+volumes:
+  ollama_models:
