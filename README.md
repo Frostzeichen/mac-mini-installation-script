@@ -26,12 +26,21 @@ cp .env.example .env      # then put your ngrok token in .env (optional)
 docker compose up --build
 ```
 
-Runs the **same script** on Linux in `TEST_MODE`: it skips the Ollama install,
-model pull, and the macOS-specific commands, but **really** detects the IP and
-**really** sends the ntfy notification. If `.env` contains an `NGROK_AUTHTOKEN`,
-it also opens a **real ngrok tunnel** and includes the live public URL in the
-notification (the tunnel has no backend in the test since Ollama isn't running,
-but it proves the ngrok wiring works). Leave the token blank to skip ngrok.
+Runs the **same script** on Linux. There are two depths:
+
+```bash
+docker compose up --build                 # light test  (TEST_MODE=1, default)
+TEST_MODE=2 docker compose up --build      # deep test   (real install + model pull)
+```
+
+- **Light (`TEST_MODE=1`)** — skips the Ollama install, model pull, and the
+  macOS-specific commands, but **really** detects the IP and **really** sends
+  the ntfy notification. If `.env` has an `NGROK_AUTHTOKEN` it also opens a
+  **real ngrok tunnel** and reports the live URL. Runs in seconds.
+- **Deep (`TEST_MODE=2`)** — actually installs Ollama, starts the server, pulls
+  the full **9.6 GB `gemma4:e4b`**, and runs an inference smoke test that fails
+  the run unless the model genuinely replies. True end-to-end (on Linux). The
+  model is cached in a named volume so re-runs don't re-download it.
 
 > `.env` is gitignored — your token never gets committed.
 
@@ -44,7 +53,7 @@ but it proves the ngrok wiring works). Leave the token blank to skip ngrok.
 | `NTFY_TOPIC`      | `tims-mac-mini-ntfy` | ntfy topic to publish to.                            |
 | `NTFY_SERVER`     | `https://ntfy.sh`    | ntfy server.                                         |
 | `NGROK_AUTHTOKEN` | _(empty)_            | If set, starts an ngrok tunnel and reports its URL.  |
-| `TEST_MODE`       | `0`                  | `1` skips the heavy steps (used by the Docker test). |
+| `TEST_MODE`       | `0`                  | `0` real run (Mac) · `1` light test (skip heavy steps) · `2` deep test (real install + pull + smoke test). |
 
 ## Notes / not-yet-done
 
