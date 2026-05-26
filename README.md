@@ -4,8 +4,43 @@
 sends an [ntfy](https://ntfy.sh) push with the machine's **local IP** and (when
 configured) an **ngrok public URL**, so you can reach the Ollama API remotely.
 
-Subscribe to the topic to receive the pings: **https://ntfy.sh/tims-mac-mini-ntfy**
-(open in a browser, or add the topic in the ntfy phone app).
+## Requirements
+
+To run the installer on the Mac Mini you need:
+
+- **macOS** (Apple Silicon or Intel) with an admin account.
+- **[Homebrew](https://brew.sh)** — used to install Ollama. If it's missing the
+  script stops and tells you how to get it.
+- **Internet connection** — to download Ollama and the model.
+- **~12 GB free disk space** — the `gemma4:e4b` model is **9.6 GB**.
+- **8 GB RAM minimum, 16 GB recommended** — to actually load and run the model.
+- **A device subscribed to the ntfy topic** (see below) to receive the ping.
+- **Optional: a free [ngrok](https://ngrok.com) account + authtoken** — only
+  needed for the public remote URL. Without it the script still works and just
+  reports the local IP.
+
+To run the **Docker test** instead, you only need **Docker + Docker Compose**
+(no Mac, no Homebrew).
+
+## Subscribe to notifications (ntfy)
+
+The installer pushes the local IP + ngrok URL to the ntfy topic
+**`tims-mac-mini-ntfy`**. Subscribe on any device *before* running it so you
+catch the message:
+
+- **Phone app:** install **ntfy** ([iOS](https://apps.apple.com/app/ntfy/id1625396347),
+  [Android / Play](https://play.google.com/store/apps/details?id=io.heckel.ntfy),
+  [F-Droid](https://f-droid.org/packages/io.heckel.ntfy/)) → tap **+ / Subscribe
+  to topic** → enter `tims-mac-mini-ntfy` → leave the server as the default
+  `ntfy.sh` → **Subscribe**.
+- **Web browser:** open **https://ntfy.sh/tims-mac-mini-ntfy** and keep the tab
+  open; new messages appear there live.
+- **Command line:** `curl -s https://ntfy.sh/tims-mac-mini-ntfy/json` to stream
+  messages as JSON.
+
+> ⚠️ **ntfy.sh topics are public** — anyone who knows the name `tims-mac-mini-ntfy`
+> can read its messages and post to it. For anything sensitive, use a
+> hard-to-guess topic name (set `NTFY_TOPIC`) or self-host ntfy.
 
 ## Run on the Mac Mini
 
